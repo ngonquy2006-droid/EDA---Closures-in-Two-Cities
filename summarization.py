@@ -167,7 +167,8 @@ def main():
             'dataset_id': '8x25-yybr'
         }
     }
-    where_clause = "start_date >= '2026-01-01T00:00:00'"
+    where_clause = "start_date >= '2026-01-01T00:00:00' and " \
+    "start_date < '2100-01-01T00:00:00'"
 
     seattle_df = fetch_data(
         datasets['Seattle']['domain'],
@@ -204,6 +205,7 @@ def main():
     sf_places = sf_df['location'].value_counts().fillna(0).astype(int)
     sf_places.to_csv('new data/sf_closures.csv', index=True)
 
+    print(seattle_df['start date'].min(), seattle_df['start date'].max())
 
 if __name__ == "__main__":
     main()
