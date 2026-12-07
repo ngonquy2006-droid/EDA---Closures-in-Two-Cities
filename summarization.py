@@ -71,6 +71,8 @@ def data_standardization(df: pd.DataFrame, city_name: str) -> pd.DataFrame:
         })
 
     elif city_name == 'San_Francisco':
+        status_mask = standard_df['status'] == 'Permitted'
+        standard_df = standard_df[status_mask]
         standard_df = standard_df[['type', 'start_date', 'end_date',
                                    'street', 'from_st', 'to_st']]
         standard_df = standard_df.rename(columns={
@@ -168,7 +170,7 @@ def main():
         }
     }
     where_clause = "start_date >= '2026-01-01T00:00:00' and " \
-    "start_date < '2100-01-01T00:00:00'"
+                   "start_date < '2100-01-01T00:00:00'"
 
     seattle_df = fetch_data(
         datasets['Seattle']['domain'],
@@ -205,7 +207,8 @@ def main():
     sf_places = sf_df['location'].value_counts().fillna(0).astype(int)
     sf_places.to_csv('new data/sf_closures.csv', index=True)
 
-    print(seattle_df['start date'].min(), seattle_df['start date'].max())
+    data_dimensions(sf_df, 'San Francisco')
+
 
 if __name__ == "__main__":
     main()
