@@ -1,13 +1,15 @@
 """"
-This module contains functions for visualizing street closure data from Seattle and San Francisco.
-It includes functions to create bar charts for closure counts by month and by street,
-and a main function to fetch data through the summarization module and generate the visualizations.
+This module contains functions for visualizing street closure data from
+Seattle and San Francisco.
+It includes functions to create bar charts for closure counts by month and
+by street, and a main function to fetch data through the summarization module
+and generate the visualizations.
 """
 import matplotlib.pyplot as plt
 import pandas as pd
 import os
 
-from summarization import fetch_data
+from summarization import data_standardization, fetch_data
 
 
 def monthly_counts(data: pd.DataFrame) -> pd.Series:
@@ -49,8 +51,47 @@ def plot_streets(data: pd.DataFrame, city: str, folder: str) -> None:
     ax.set_title(f'{city}: Most frequent streets in the 2026 sample')
     fig.tight_layout()
 
-    output_folder = folder
-    file_path = os.path.join(output_folder, f'{city}_streets.png')
+    file_path = os.path.join(folder, f'{city}_streets.png')
+    fig.savefig(file_path)
+    plt.close(fig)
+
+
+def plot_duration(data: pd.DataFrame, city: str, folder: str) -> None:
+    """
+    Save a box plot of permit duration (hours) for one city.
+    """
+    durations = data['duration hours'].dropna()
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.boxplot(durations)
+    ax.set_ylabel('Duration (hours)')
+    ax.set_title(f'{city}: Permit duration (2026 sample)')
+    fig.tight_layout()
+    file_path = os.path.join(folder, f'{city}_duration.png')
+    fig.savefig(file_path)
+    plt.close(fig)
+
+
+def plot_duration_comparison(
+        seattle_data: pd.DataFrame,
+        sf_data: pd.DataFrame, folder: str
+        ) -> None:
+    """
+    Save a box plot comparing permit durations between Seattle
+    and San Francisco.
+    """
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.boxplot(
+        [seattle_data['duration hours'].dropna(),
+         sf_data['duration hours'].dropna()],
+    )
+    ax.set_xticks([1, 2])
+    ax.set_xticklabels(['Seattle', 'San Francisco'])
+    
+    ax.set_ylabel('Duration (hours)')
+    ax.set_title('Permit duration: Seattle vs. San Francisco')
+    
+    fig.tight_layout()
+    file_path = os.path.join(folder, 'Duration_comparison.png')
     fig.savefig(file_path)
     plt.close(fig)
 
@@ -60,8 +101,11 @@ def main() -> None:
     dates = ("start_date >= '2026-01-01T00:00:00' AND "
              "start_date < '2027-01-01T00:00:00'")
 
-    seattle = fetch_data('data.seattle.gov', 'ium9-iqtc', 100, dates)
-    sf = fetch_data('data.sf.gov', '8x25-yybr', 100, dates)
+    seattle = fetch_data('data.seattle.gov', 'ium9-iqtc', 50, dates)
+    sf = fetch_data('data.sf.gov', '8x25-yybr', 50, dates)
+
+    seattle = data_standardization(seattle, 'Seattle')
+    sf = data_standardization(sf, 'San_Francisco')
 
     print(f'Seattle records returned: {len(seattle)}')
     print(f'San Francisco records returned: {len(sf)}')
@@ -70,11 +114,8 @@ def main() -> None:
         print('Both cities need 2026 records for this comparison.')
         return
 
-    seattle = seattle.rename(columns={'street_on': 'location'})
-    sf = sf.rename(columns={'street': 'location'})
-
-    seattle['start date'] = pd.to_datetime(seattle['start_date'])
-    sf['start date'] = pd.to_datetime(sf['start_date'])
+    # seattle = seattle.rename(columns={'street_on': 'location'})
+    # sf = sf.rename(columns={'street': 'location'})
 
     folder = 'visualization images'
     os.makedirs(folder, exist_ok=True)
@@ -83,7 +124,8 @@ def main() -> None:
     plot_streets(seattle, 'Seattle', folder)
     plot_months(sf, 'San Francisco', folder)
     plot_streets(sf, 'San Francisco', folder)
-    print('Saved all four charts.')
+    plot_duration_comparison(seattle, sf, folder)
+    print('Saved all five charts.')
 
 
 if __name__ == '__main__':

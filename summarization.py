@@ -29,7 +29,7 @@ def fetch_data(
     Returns:
     pd.DataFrame: A DataFrame containing the fetched data.
     """
-    client = Socrata(domain, None)
+    client = Socrata(domain, None, timeout=60)
     results = client.get(dataset_id, limit=limit, where=date)
 
     df = pd.DataFrame.from_records(results)
@@ -51,41 +51,51 @@ def data_standardization(df: pd.DataFrame, city_name: str) -> pd.DataFrame:
     """
     # Rename columns for consistency
     standard_df = df.copy()
-    standard_columns = [
-        'type',
-        'start date',
-        'end date',
-        'location',
-        'from intersection',
-        'to intersection'
-    ]
+    # standard_columns = [
+    #     'type',
+    #     'start date',
+    #     'end date',
+    #     'location',
+    #     'from intersection',
+    #     'to intersection'
+    # ]
 
     if city_name == 'Seattle':
         standard_df = standard_df[['permit_type', 'start_date', 'end_date',
                                    'street_on', 'street_from', 'street_to']]
         standard_df = standard_df.rename(columns={
             'permit_type': 'type',
+            'start_date':  'start date',
+            'end_date':    'end date',
             'street_on': 'location',
             'street_from': 'from intersection',
             'street_to': 'to intersection',
         })
 
     elif city_name == 'San_Francisco':
-        status_mask = standard_df['status'] == 'Permitted'
-        standard_df = standard_df[status_mask]
+        if 'status' in standard_df.columns:
+            status_mask = standard_df['status'] == 'Permitted'
+            standard_df = standard_df[status_mask]
+
         standard_df = standard_df[['type', 'start_date', 'end_date',
                                    'street', 'from_st', 'to_st']]
         standard_df = standard_df.rename(columns={
             'type': 'type',
+            'start_date':  'start date',
+            'end_date':    'end date',
             'street': 'location',
             'from_st': 'from intersection',
             'to_st': 'to intersection',
         })
 
-    standard_df['start date'] = pd.to_datetime(standard_df['start_date'])
-    standard_df['end date'] = pd.to_datetime(standard_df['end_date'])
-    standard_df = standard_df.drop(columns=['start_date', 'end_date'])
-    standard_df = standard_df.reindex(columns=standard_columns)
+    standard_df['start date'] = pd.to_datetime(standard_df['start date'])
+    standard_df['end date'] = pd.to_datetime(standard_df['end date'])
+    valid = standard_df['start date'].dt.year.between(2000, 2100)
+    standard_df = standard_df[valid]
+
+    standard_df['duration hours'] = (
+        standard_df['end date'] - standard_df['start date']
+        ).dt.total_seconds() / 3600
 
     return standard_df
 
@@ -122,7 +132,7 @@ def category_comparison(df: pd.DataFrame, category: str) -> pd.DataFrame:
     Compare a category between Seattle and San Francisco datasets.
 
     Parameters:
-    combined_df (pd.DataFrame):
+    df (pd.DataFrame):
     The combined DataFrame containing both datasets.
 
     category (str): The category to compare.
@@ -151,9 +161,8 @@ def data_summary(
     """
     df = df.copy()
 
-    duration = df[numeric2] - df[numeric1]
-    df['duration hours'] = duration.dt.total_seconds() / 3600
-    summary = df.groupby('city')[['duration hours']].describe()
+    diff = df[numeric2] - df[numeric1]
+    summary = df.groupby('city')[[diff]].describe()
 
     return summary
 
@@ -187,7 +196,6 @@ def main():
 
     seattle_df = data_standardization(seattle_df, 'Seattle')
     sf_df = data_standardization(san_francisco_df, 'San_Francisco')
-
     combined_df = pd.concat(
         [seattle_df.assign(city='Seattle'),
          sf_df.assign(city='San_Francisco')],
@@ -198,16 +206,12 @@ def main():
     sf_df.to_csv('new data/sf_closures.csv', index=False)
     combined_df.to_csv('new data/combined_closures.csv', index=False)
 
-    # summary = data_summary(combined_df, 'start date', 'end date')
-    # print(summary)
     seattle_places = (
         seattle_df['location'].value_counts().fillna(0).astype(int)
     )
-    seattle_places.to_csv('new data/seattle_closures.csv', index=True)
+    seattle_places.to_csv('new data/seattle_counts.csv', index=True)
     sf_places = sf_df['location'].value_counts().fillna(0).astype(int)
-    sf_places.to_csv('new data/sf_closures.csv', index=True)
-
-    data_dimensions(sf_df, 'San Francisco')
+    sf_places.to_csv('new data/sf_counts.csv', index=True)
 
 
 if __name__ == "__main__":

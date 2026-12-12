@@ -1,6 +1,5 @@
-import pandas as pd 
+import pandas as pd
 import summarization
-from pandas.testing import assert_frame_equal
 import pytest
 
 seattle_df = pd.DataFrame({
@@ -21,11 +20,17 @@ san_francisco_df = pd.DataFrame({
         'to_st': ['JOHN F KENNEDY DR', 'BOSWORTH ST']
     })
 
-standardized_seattle = summarization.data_standardization(seattle_df, 'Seattle')
-standardized_sf = summarization.data_standardization(san_francisco_df, 'San_Francisco')
-combined_df = pd.concat([standardized_seattle.assign(city='Seattle'),
-                             standardized_sf.assign(city='San_Francisco')],
-                             axis=0, ignore_index=True)
+standardized_seattle = summarization.data_standardization(
+    seattle_df, 'Seattle'
+    )
+standardized_sf = summarization.data_standardization(
+    san_francisco_df, 'San_Francisco'
+    )
+combined_df = pd.concat(
+    [standardized_seattle.assign(city='Seattle'),
+     standardized_sf.assign(city='San_Francisco')],
+    axis=0, ignore_index=True
+    )
 
 
 def test_seattle_standardization(seattle_df: pd.DataFrame) -> None:
@@ -45,7 +50,9 @@ def test_seattle_standardization(seattle_df: pd.DataFrame) -> None:
 
 def test_sf_standardization(san_francisco_df: pd.DataFrame) -> None:
     """Test the data_standardization function for San Francisco dataset."""
-    standardized = summarization.data_standardization(san_francisco_df, 'San_Francisco')
+    standardized = summarization.data_standardization(
+        san_francisco_df, 'San_Francisco'
+        )
 
     expected_columns = ['type', 'start date', 'end date', 'location',
                         'from intersection', 'to intersection']
@@ -71,9 +78,16 @@ def test_category_comparison(combined_df: pd.DataFrame) -> None:
 
 
 def test_data_summary(combined_df: pd.DataFrame) -> None:
-    """Test that the data_summary function returns a DataFrame with expected statistics."""
-    summary_df = summarization.data_summary(combined_df, 'start date', 'end date')
-    expected_stats = {'count', 'mean', 'std', 'min', '25%', '50%', '75%', 'max'}
+    """
+    Test that the data_summary function returns a DataFrame with
+    expected statistics.
+    """
+    summary_df = summarization.data_summary(combined_df,
+                                            'start date', 'end date'
+                                            )
+    expected_stats = {'count', 'mean', 'std',
+                      'min', '25%', '50%', '75%', 'max'
+                      }
 
     assert isinstance(summary_df.columns, pd.MultiIndex)
     assert len(summary_df.columns) == len(expected_stats)
@@ -95,11 +109,14 @@ def test_data_summary(combined_df: pd.DataFrame) -> None:
     assert sf_min == pytest.approx(0.0)
     assert sf_max == pytest.approx(48.0)
 
-    assert summary_df.loc['Seattle', ('duration hours', 'count')] == len(standardized_seattle)
-    assert summary_df.loc['San_Francisco', ('duration hours', 'count')] == len(standardized_sf)
+    assert summary_df.loc['Seattle', ('duration hours', 'count')] \
+        == len(standardized_seattle)
+    assert summary_df.loc['San_Francisco', ('duration hours', 'count')] \
+        == len(standardized_sf)
 
     with pytest.raises(KeyError):
         summarization.data_summary(combined_df, 'begin date', 'end date')
+
 
 def main():
     test_seattle_standardization(seattle_df)
@@ -107,7 +124,7 @@ def main():
     test_category_comparison(combined_df)
     test_data_summary(combined_df)
     print("All tests passed.")
-    
+
 
 if __name__ == "__main__":
     main()
