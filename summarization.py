@@ -161,8 +161,8 @@ def data_summary(
     """
     df = df.copy()
 
-    diff = df[numeric2] - df[numeric1]
-    summary = df.groupby('city')[[diff]].describe()
+    df['diff'] = df[numeric2] - df[numeric1]
+    summary = df.groupby('city')[['diff']].describe()
 
     return summary
 
@@ -184,7 +184,7 @@ def main():
     seattle_df = fetch_data(
         datasets['Seattle']['domain'],
         datasets['Seattle']['dataset_id'],
-        limit=100,
+        limit=50,
         date=where_clause
     )
     san_francisco_df = fetch_data(
@@ -194,8 +194,14 @@ def main():
         date=where_clause
     )
 
+    print(san_francisco_df['status'].unique())
+
+    data_dimensions(seattle_df, 'Seattle')
+    data_dimensions(san_francisco_df, 'San Francisco')
+
     seattle_df = data_standardization(seattle_df, 'Seattle')
-    sf_df = data_standardization(san_francisco_df, 'San_Francisco')
+    sf_df = data_standardization(san_francisco_df, 'San_Francisco').head(50)
+
     combined_df = pd.concat(
         [seattle_df.assign(city='Seattle'),
          sf_df.assign(city='San_Francisco')],
@@ -212,6 +218,13 @@ def main():
     seattle_places.to_csv('new data/seattle_counts.csv', index=True)
     sf_places = sf_df['location'].value_counts().fillna(0).astype(int)
     sf_places.to_csv('new data/sf_counts.csv', index=True)
+
+    category_comparison_df = category_comparison(combined_df, 'type')
+    print(category_comparison_df)
+    category_comparison_df.to_csv(
+        'new data/category_comparison.csv',
+        index=True
+    )
 
 
 if __name__ == "__main__":
