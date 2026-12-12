@@ -25,6 +25,9 @@ def fetch_data(
 
     Parameters:
     domain (str): The domain of the Socrata API.
+    dataset_id (str): The dataset identifier.
+    limit (int): The maximum number of records to fetch.
+    date (str): The date filter for the query.
 
     Returns:
     pd.DataFrame: A DataFrame containing the fetched data.
@@ -103,6 +106,10 @@ def data_standardization(df: pd.DataFrame, city_name: str) -> pd.DataFrame:
 def data_dimensions(df: pd.DataFrame, name: str) -> None:
     """
     Print the dimensions of the DataFrame and check for missing data.
+
+    Parameters:
+    df (pd.DataFrame): The DataFrame to inspect.
+    name (str): The name of the dataset for display purposes.
     """
     # Basic EDA inspection fulfilling project requirements
     print(f'{name} Dataset Dimensions: {df.shape[0]} rows, '
@@ -134,7 +141,6 @@ def category_comparison(df: pd.DataFrame, category: str) -> pd.DataFrame:
     Parameters:
     df (pd.DataFrame):
     The combined DataFrame containing both datasets.
-
     category (str): The category to compare.
 
     Returns:
@@ -158,6 +164,14 @@ def data_summary(
     """
     Print a summary of the DataFrame, including data types and basic
     statistics. These are the seven-number summaries.
+
+    Parameters:
+    df (pd.DataFrame): The DataFrame to summarize.
+    numeric1 (str): The first numeric column for comparison.
+    numeric2 (str): The second numeric column for comparison.
+
+    Returns:
+    pd.DataFrame: A DataFrame containing the summary statistics.
     """
     df = df.copy()
 
@@ -202,6 +216,9 @@ def main():
     seattle_df = data_standardization(seattle_df, 'Seattle')
     sf_df = data_standardization(san_francisco_df, 'San_Francisco').head(50)
 
+    data_dimensions(seattle_df, 'Seattle')
+    data_dimensions(san_francisco_df, 'San Francisco')
+
     combined_df = pd.concat(
         [seattle_df.assign(city='Seattle'),
          sf_df.assign(city='San_Francisco')],
@@ -225,6 +242,7 @@ def main():
         'new data/category_comparison.csv',
         index=True
     )
+    print(data_summary(combined_df, 'start date', 'end date'))
 
 
 if __name__ == "__main__":
