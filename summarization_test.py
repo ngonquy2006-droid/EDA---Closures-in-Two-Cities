@@ -34,7 +34,13 @@ combined_df = pd.concat(
 
 
 def test_seattle_standardization(seattle_df: pd.DataFrame) -> None:
-    """Test the data_standardization function for Seattle dataset."""
+    """
+    Test the data_standardization function for Seattle dataset.
+
+    Parameters:
+    seattle_df (pd.DataFrame): The original Seattle DataFrame
+    to be standardized.
+    """
     standardized = summarization.data_standardization(seattle_df, 'Seattle')
 
     expected_columns = ['type', 'start date', 'end date', 'location',
@@ -49,7 +55,13 @@ def test_seattle_standardization(seattle_df: pd.DataFrame) -> None:
 
 
 def test_sf_standardization(san_francisco_df: pd.DataFrame) -> None:
-    """Test the data_standardization function for San Francisco dataset."""
+    """
+    Test the data_standardization function for San Francisco dataset.
+
+    Parameters:
+    san_francisco_df (pd.DataFrame): The original San Francisco DataFrame
+    to be standardized.
+    """
     standardized = summarization.data_standardization(
         san_francisco_df, 'San_Francisco'
         )
@@ -66,7 +78,13 @@ def test_sf_standardization(san_francisco_df: pd.DataFrame) -> None:
 
 
 def test_category_comparison(combined_df: pd.DataFrame) -> None:
-    """Test that the 'type' column has the expected unique values."""
+    """
+    Test that the 'type' column has the expected unique values.
+
+    Parameters:
+    combined_df (pd.DataFrame): The combined DataFrame of Seattle
+    and San Francisco data.
+    """
     comparison_df = summarization.category_comparison(combined_df, 'type')
 
     assert 'Seattle' in comparison_df.columns
@@ -81,6 +99,10 @@ def test_data_summary(combined_df: pd.DataFrame) -> None:
     """
     Test that the data_summary function returns a DataFrame with
     expected statistics.
+
+    Parameters:
+    combined_df (pd.DataFrame): The combined DataFrame of Seattle
+    and San Francisco data.
     """
     summary_df = summarization.data_summary(combined_df,
                                             'start date', 'end date'
