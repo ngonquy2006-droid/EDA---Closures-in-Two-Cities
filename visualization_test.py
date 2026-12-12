@@ -11,7 +11,7 @@ from visualization import monthly_counts, plot_duration, plot_duration_compariso
 
 
 def test_duration_plots() -> None:
-    """Check that single-city and comparison duration plots are saved."""
+    """Check single city and comparison duration plots are saved."""
     seattle_data = pd.DataFrame({
         'duration hours': [24.0, 168.0, None, 720.0]
     })
@@ -32,7 +32,7 @@ def test_duration_plots() -> None:
 
 
 def main() -> None:
-    """Check monthly counts, street counts, and duration visualizations."""
+    """Check monthly counts, street counts, duration visualizations."""
     data = pd.DataFrame({
         'start date': pd.to_datetime([
             '2026-01-01', '2026-01-03', '2026-03-01', '2026-12-01'
