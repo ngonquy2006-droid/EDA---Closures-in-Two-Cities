@@ -7,7 +7,8 @@ import tempfile
 
 import pandas as pd
 
-from visualization import monthly_counts, plot_duration, plot_duration_comparison, street_counts
+from visualization import monthly_counts, plot_duration, \
+    plot_duration_comparison, street_counts
 
 
 def test_duration_plots() -> None:
